@@ -1,0 +1,112 @@
+<div class="viewer-shell" [class]="'theme-' + (album()?.theme || 'classic-ivory')">
+  @if (loading()) {
+    <div class="viewer-status">
+      <div class="spinner"></div>
+      <p>Opening digital flip album...</p>
+    </div>
+  } @else if (error()) {
+    <div class="viewer-status">
+      <h2 class="font-serif">Album Unavailable</h2>
+      <p>{{ error() }}</p>
+      <a routerLink="/login" class="btn btn-primary">Go to QR Album</a>
+    </div>
+  } @else {
+    @if (album(); as current) {
+    <header class="viewer-header">
+      <div class="viewer-title-block">
+        <h1 class="font-serif">{{ current.albumName }}</h1>
+        @if (current.subtitle || current.eventDate) {
+          <span class="viewer-meta">
+            {{ current.subtitle }}{{ current.subtitle && current.eventDate ? ' · ' : '' }}{{ current.eventDate }}
+          </span>
+        }
+      </div>
+      <div class="viewer-controls">
+        <button class="btn btn-secondary btn-sm" (click)="goToCover()" [disabled]="currentPage() === 0">
+          Cover
+        </button>
+        <button class="btn btn-secondary btn-sm" (click)="flipPrev()" [disabled]="currentPage() <= 0">
+          &larr; Prev
+        </button>
+        <span class="page-counter">
+          {{ currentPage() + 1 }} / {{ totalPages() || 1 }}
+        </span>
+        <button
+          class="btn btn-primary btn-sm"
+          (click)="flipNext()"
+          [disabled]="currentPage() >= totalPages() - 1"
+        >
+          Next &rarr;
+        </button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div #flipbookContainer class="flipbook-book">
+        <!-- Front Cover -->
+        <div class="flip-page cover-page" data-density="hard">
+          <div class="cover-inner">
+            <span class="cover-tag">Digital Keepsake</span>
+            @if (current.coverImage) {
+              <div class="cover-photo-frame">
+                <img [src]="current.coverImage" [alt]="current.albumName" />
+              </div>
+            }
+            <h2 class="font-serif cover-title">{{ current.albumName }}</h2>
+            @if (current.subtitle) {
+              <p class="cover-subtitle">{{ current.subtitle }}</p>
+            }
+            @if (current.eventDate) {
+              <span class="cover-date">{{ current.eventDate }}</span>
+            }
+            <span class="swipe-hint">Swipe or click Next to open &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Intro / Dedication Page -->
+        <div class="flip-page intro-page">
+          <div class="page-inner centered-page">
+            <span class="ornament">&#10045;</span>
+            <h3 class="font-serif">{{ current.albumName }}</h3>
+            <p class="dedication-text">
+              {{
+                current.description ||
+                  'A curated collection of cherished memories, captured and shared for everyone to relive.'
+              }}
+            </p>
+            <span class="creator-credit">Curated by {{ current.creatorName || 'QR Album' }}</span>
+          </div>
+        </div>
+
+        <!-- Photo Pages -->
+        @for (img of current.images; track img._id; let idx = $index) {
+          <div class="flip-page photo-page">
+            <div class="page-inner">
+              <div class="photo-frame">
+                <img [src]="img.url" [alt]="img.caption || 'Memory ' + (idx + 1)" />
+              </div>
+              <div class="photo-footer">
+                <p class="photo-caption font-serif">{{ img.caption || '' }}</p>
+                <span class="photo-num">{{ idx + 1 }}</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Ending / Back Cover Page -->
+        <div class="flip-page cover-page back-cover" data-density="hard">
+          <div class="cover-inner">
+            <span class="ornament">&#10045;</span>
+            <h2 class="font-serif">Thank You for Viewing</h2>
+            <p class="cover-subtitle">{{ current.albumName }}</p>
+            @if (current.eventDate) {
+              <span class="cover-date">{{ current.eventDate }}</span>
+            }
+            <a routerLink="/login" class="create-own-link">Create your own QR Album &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+  }
+</div>

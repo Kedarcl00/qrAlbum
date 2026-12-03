@@ -1,0 +1,172 @@
+<div class="editor-page">
+  <header class="editor-topbar">
+    <div class="editor-topbar-inner">
+      <a routerLink="/dashboard" class="btn btn-secondary btn-sm">&larr; Back to Dashboard</a>
+      @if (album(); as current) {
+        <div class="topbar-right">
+          <button class="btn btn-secondary btn-sm" (click)="downloadQr()">Download QR</button>
+          <a
+            class="btn btn-primary btn-sm"
+            [routerLink]="['/album', current.publicSlug]"
+            target="_blank"
+          >
+            Open Flipbook &nearr;
+          </a>
+        </div>
+      }
+    </div>
+  </header>
+
+  <main class="editor-main">
+    @if (toast()) {
+      <div class="alert alert-success">{{ toast() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <div class="loading-box">Loading album...</div>
+    } @else {
+      @if (album(); as current) {
+      <div class="editor-layout">
+        <!-- Left column: Metadata + QR -->
+        <aside class="editor-sidebar">
+          <section class="panel">
+            <h2 class="font-serif">Album Details</h2>
+            <form (ngSubmit)="saveMetadata()" class="meta-form">
+              <div class="field">
+                <label for="ed-name">Album Title</label>
+                <input id="ed-name" name="albumName" [(ngModel)]="albumName" required />
+              </div>
+              <div class="field">
+                <label for="ed-sub">Subtitle</label>
+                <input id="ed-sub" name="subtitle" [(ngModel)]="subtitle" />
+              </div>
+              <div class="field">
+                <label for="ed-date">Event Date</label>
+                <input id="ed-date" name="eventDate" [(ngModel)]="eventDate" />
+              </div>
+              <div class="field">
+                <label for="ed-theme">Book Theme</label>
+                <select id="ed-theme" name="theme" [(ngModel)]="theme">
+                  <option value="classic-ivory">Classic Ivory</option>
+                  <option value="midnight-gold">Midnight Gold</option>
+                  <option value="rose-blush">Rose Blush</option>
+                  <option value="sage-garden">Sage Garden</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ed-desc">Description</label>
+                <textarea id="ed-desc" name="description" rows="2" [(ngModel)]="description"></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit" [disabled]="savingMeta()">
+                {{ savingMeta() ? 'Saving...' : 'Save Details' }}
+              </button>
+            </form>
+          </section>
+
+          <section class="panel qr-panel">
+            <h3 class="font-serif">Public QR Code</h3>
+            @if (current.qrCode) {
+              <img [src]="current.qrCode" alt="Album QR Code" class="qr-img" />
+            }
+            <p class="qr-note">Visitors scan this code to view the flipbook without signing in.</p>
+          </section>
+        </aside>
+
+        <!-- Right column: Upload + Photo Order -->
+        <section class="editor-photos">
+          <div
+            class="upload-zone"
+            [class.dragging]="isDragging()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)"
+          >
+            <h2 class="font-serif">Upload Photographs</h2>
+            <p>Drag &amp; drop photos here, or select multiple JPG / PNG / WebP files.</p>
+            <label class="btn btn-primary upload-btn">
+              {{ uploading() ? 'Uploading...' : 'Choose Photos' }}
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                [disabled]="uploading()"
+                (change)="onFilesSelected($event)"
+              />
+            </label>
+          </div>
+
+          <div class="photos-header">
+            <h2 class="font-serif">Album Pages ({{ current.images.length }})</h2>
+            <span class="order-hint">Use arrows to arrange page order in the flipbook.</span>
+          </div>
+
+          @if (current.images.length === 0) {
+            <div class="empty-photos">
+              No photos uploaded yet. Add your first memories above!
+            </div>
+          } @else {
+            <div class="photo-list">
+              @for (img of current.images; track img._id; let idx = $index) {
+                <div class="photo-card">
+                  <div class="photo-thumb-wrap">
+                    <img [src]="img.url" [alt]="img.caption || img.originalName" />
+                    <span class="page-badge">Page {{ idx + 1 }}</span>
+                    @if (current.coverImage === img.url) {
+                      <span class="cover-badge">Cover</span>
+                    }
+                  </div>
+
+                  <div class="photo-controls">
+                    <div class="caption-row">
+                      <input
+                        type="text"
+                        [(ngModel)]="img.caption"
+                        placeholder="Add a photo caption..."
+                        (keydown.enter)="saveCaption(img)"
+                      />
+                      <button class="btn btn-secondary btn-sm" (click)="saveCaption(img)">
+                        Save
+                      </button>
+                    </div>
+
+                    <div class="btn-row">
+                      <button
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="idx === 0"
+                        (click)="moveImage(idx, -1)"
+                      >
+                        &larr; Earlier
+                      </button>
+                      <button
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="idx === current.images.length - 1"
+                        (click)="moveImage(idx, 1)"
+                      >
+                        Later &rarr;
+                      </button>
+                      <button
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="current.coverImage === img.url"
+                        (click)="setAsCover(img)"
+                      >
+                        Set Cover
+                      </button>
+                      <button class="btn btn-danger btn-sm" (click)="deleteImage(img)">
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+      }
+    }
+  </main>
+</div>
