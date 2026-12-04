@@ -69,3 +69,4 @@ Open `http://localhost:4200` in your browser.
 - **Frontend (Vercel)**: Deploy `frontend/` with build command `npm run build` and output directory `dist/qralbum-frontend/browser`. Update `frontend/src/environments/environment.prod.ts` with your Render backend URL.
 - **Backend (Render)**: Use `render.yaml` with `rootDir: backend`, `npm install`, and `npm start`. Set `MONGODB_URI`, `FRONTEND_URL`, and optional `CLOUDINARY_*` / `SMTP_*` environment variables.
 # qralbum
+# qrAlbum
