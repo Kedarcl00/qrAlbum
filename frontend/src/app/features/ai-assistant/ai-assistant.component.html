@@ -1,0 +1,161 @@
+<section class="ai-panel">
+  <div class="ai-header">
+    <div>
+      <span class="ai-pill">Milestone 1 · AI Photo Analyzer</span>
+      <h2 class="font-serif">AI Assistant</h2>
+      <p class="ai-sub">
+        Select a photograph to generate category, caption, description, and tags. Nothing changes
+        until you approve and save.
+      </p>
+    </div>
+
+    <div class="ai-stats">
+      <div class="stat-box">
+        <span class="stat-val">{{ analyzedCount() }}</span>
+        <span class="stat-label">Analyzed</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val">{{ pendingCount() }}</span>
+        <span class="stat-label">Pending Approval</span>
+      </div>
+    </div>
+  </div>
+
+  @if (toast()) {
+    <div class="alert alert-success">{{ toast() }}</div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error error-with-retry">
+      <span>{{ error() }}</span>
+      @if (retryableError()) {
+        <button class="btn btn-secondary btn-sm" (click)="analyzeSelectedPhoto()" [disabled]="analyzing()">
+          Retry Analysis
+        </button>
+      }
+    </div>
+  }
+
+  @if (imageItems().length === 0) {
+    <div class="ai-empty">
+      Upload at least one photograph to this album to use the AI Photo Analyzer.
+    </div>
+  } @else {
+    <div class="ai-workspace">
+      <!-- Left: Photo Selector -->
+      <div class="ai-gallery">
+        <div class="gallery-title">Select a Photograph ({{ imageItems().length }})</div>
+        <div class="thumb-grid">
+          @for (img of imageItems(); track img._id; let idx = $index) {
+            <button
+              type="button"
+              class="thumb-btn"
+              [class.selected]="selectedPhotoId() === img._id"
+              (click)="selectPhoto(img._id)"
+            >
+              <img [src]="img.url" [alt]="img.caption || 'Photo ' + (idx + 1)" />
+              <span class="thumb-num">#{{ idx + 1 }}</span>
+              @if (getResultForPhoto(img._id); as res) {
+                <span class="thumb-status" [class.approved]="res.approved">
+                  {{ res.approved ? 'Approved' : 'Pending' }}
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Right: Analysis & Approval Form -->
+      <div class="ai-inspector">
+        @if (selectedPhoto(); as photo) {
+          <div class="inspector-top">
+            <img class="selected-preview" [src]="photo.url" [alt]="photo.originalName" />
+            <div class="inspector-actions">
+              <div class="selected-name">{{ photo.originalName || 'Selected Photograph' }}</div>
+              <button
+                class="btn btn-primary"
+                (click)="analyzeSelectedPhoto()"
+                [disabled]="analyzing()"
+              >
+                {{ analyzing() ? 'Analyzing with Gemini...' : (selectedResult() ? 'Re-Analyze with AI' : 'Analyze with AI') }}
+              </button>
+              @if (selectedResult(); as res) {
+                <span class="provider-meta">
+                  {{ res.provider | uppercase }} · {{ res.model }} ·
+                  <strong>{{ res.approved ? 'Approved' : 'Pending Approval' }}</strong>
+                </span>
+              }
+            </div>
+          </div>
+
+          @if (selectedResult()) {
+            <form (ngSubmit)="approveAndSave()" class="ai-form">
+              <div class="field">
+                <label for="ai-category">Category</label>
+                <select id="ai-category" name="category" [(ngModel)]="editCategory">
+                  @for (cat of categories; track cat) {
+                    <option [value]="cat">{{ cat }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ai-caption">Suggested Caption (Editable)</label>
+                <input
+                  id="ai-caption"
+                  name="caption"
+                  [(ngModel)]="editCaption"
+                  placeholder="Edit caption before saving..."
+                />
+              </div>
+
+              <div class="field">
+                <label for="ai-desc">Photo Description (Editable)</label>
+                <textarea
+                  id="ai-desc"
+                  name="description"
+                  rows="2"
+                  [(ngModel)]="editDescription"
+                  placeholder="Edit description before saving..."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="ai-tags">Tags (comma-separated)</label>
+                <input
+                  id="ai-tags"
+                  name="tags"
+                  [(ngModel)]="editTagsText"
+                  placeholder="birthday, cake, family"
+                />
+              </div>
+
+              <label class="apply-checkbox">
+                <input type="checkbox" name="applyToPhoto" [(ngModel)]="applyToPhoto" />
+                <span>Also apply caption &amp; description to this album photograph</span>
+              </label>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                  {{ saving() ? 'Saving...' : 'Approve & Save' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="deleteSavedResult()"
+                >
+                  Delete AI Result
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="inspector-placeholder">
+              Click <strong>Analyze with AI</strong> to generate a category, caption, description, and
+              tags for this photograph.
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</section>

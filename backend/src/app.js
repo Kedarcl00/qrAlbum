@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const multer = require('multer');
 const authRoutes = require('./routes/authRoutes');
 const albumRoutes = require('./routes/albumRoutes');
+const aiRoutes = require('./routes/ai.routes');
 const { LOCAL_UPLOADS_DIR } = require('./services/cloudinaryService');
 
 function createApp() {
@@ -49,6 +50,7 @@ function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/albums', albumRoutes);
+  app.use('/api/ai', aiRoutes);
 
   // 404 handler
   app.use((_req, res) => {
@@ -72,6 +74,8 @@ function createApp() {
     return res.status(status).json({
       success: false,
       message: err.message || 'Internal server error.',
+      ...(err.retryable !== undefined ? { retryable: err.retryable } : {}),
+      ...(err.code ? { code: err.code } : {}),
     });
   });
 

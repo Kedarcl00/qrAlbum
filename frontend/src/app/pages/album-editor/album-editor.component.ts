@@ -6,11 +6,12 @@ import { firstValueFrom } from 'rxjs';
 import { AlbumService } from '../../services/album.service';
 import { Album, AlbumImage, AlbumStatus, AlbumTheme, CoverConfig } from '../../models/album.model';
 import { compressImageFile } from '../../utils/image-compression.util';
+import { AiAssistantComponent } from '../../features/ai-assistant/ai-assistant.component';
 
 @Component({
   selector: 'app-album-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AiAssistantComponent],
   templateUrl: './album-editor.component.html',
   styleUrl: './album-editor.component.css',
 })
@@ -27,6 +28,7 @@ export class AlbumEditorComponent implements OnInit, OnDestroy {
 
   // Preview modal for individual media item before publishing
   previewItem = signal<AlbumImage | null>(null);
+  showAiAssistant = signal(false);
 
   // Drag-and-drop manual ordering state
   dragIndex = signal<number | null>(null);

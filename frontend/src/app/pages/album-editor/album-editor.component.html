@@ -14,6 +14,12 @@
         <div class="topbar-right">
           <button
             class="btn btn-secondary btn-sm"
+            (click)="showAiAssistant.set(!showAiAssistant())"
+          >
+            {{ showAiAssistant() ? 'Hide AI Assistant' : 'AI Assistant' }}
+          </button>
+          <button
+            class="btn btn-secondary btn-sm"
             (click)="setStatus('draft')"
             [disabled]="status === 'draft'"
           >
@@ -170,8 +176,12 @@
           </section>
         </aside>
 
-        <!-- Right column: Cover Page Designer + Bulk Upload + Media Management -->
+        <!-- Right column: AI Assistant + Cover Page Designer + Bulk Upload + Media Management -->
         <section class="editor-photos">
+          @if (showAiAssistant()) {
+            <app-ai-assistant [album]="current" (photoUpdated)="loadAlbum()" />
+          }
+
           <!-- Dedicated Custom Cover Page Section -->
           <div class="panel cover-studio">
             <div class="panel-head">
