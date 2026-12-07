@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageFlip } from 'page-flip';
 import { AlbumService } from '../../services/album.service';
@@ -16,7 +17,7 @@ import { Album } from '../../models/album.model';
 @Component({
   selector: 'app-flipbook-viewer',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './flipbook-viewer.component.html',
   styleUrl: './flipbook-viewer.component.css',
 })
@@ -26,28 +27,38 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
   album = signal<Album | null>(null);
   loading = signal(true);
   error = signal('');
+  unlockError = signal('');
+  unlocking = signal(false);
+  passwordInput = '';
+
   currentPage = signal(0);
   totalPages = signal(0);
+  isFullscreen = signal(false);
 
+  private slug = '';
   private pageFlip: PageFlip | null = null;
   private initTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private route: ActivatedRoute, private albumService: AlbumService) {}
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug') || '';
-    if (!slug) {
+    this.slug = this.route.snapshot.paramMap.get('slug') || '';
+    const isPreview = this.route.snapshot.queryParamMap.get('preview') === 'true';
+
+    if (!this.slug) {
       this.loading.set(false);
       this.error.set('Invalid album link.');
       return;
     }
 
-    this.albumService.getPublicAlbum(slug).subscribe({
+    this.albumService.getPublicAlbum(this.slug, isPreview).subscribe({
       next: (data) => {
         const safeImages = Array.isArray(data?.images) ? data.images : [];
         this.album.set({ ...data, images: safeImages });
         this.loading.set(false);
-        this.scheduleFlipbookInit();
+        if (!data.locked) {
+          this.scheduleFlipbookInit();
+        }
       },
       error: (err) => {
         this.loading.set(false);
@@ -63,8 +74,31 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
     this.destroyFlipbook();
   }
 
+  onUnlock() {
+    this.unlockError.set('');
+    if (!this.passwordInput.trim()) {
+      this.unlockError.set('Please enter the album password.');
+      return;
+    }
+
+    this.unlocking.set(true);
+    this.albumService.unlockPublicAlbum(this.slug, this.passwordInput.trim()).subscribe({
+      next: (data) => {
+        this.unlocking.set(false);
+        const safeImages = Array.isArray(data?.images) ? data.images : [];
+        this.album.set({ ...data, locked: false, images: safeImages });
+        this.scheduleFlipbookInit();
+      },
+      error: (err) => {
+        this.unlocking.set(false);
+        this.unlockError.set(err?.error?.message || 'Incorrect password.');
+      },
+    });
+  }
+
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent) {
+    if (this.album()?.locked) return;
     if (event.key === 'ArrowRight') {
       this.flipNext();
     } else if (event.key === 'ArrowLeft') {
@@ -101,9 +135,32 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
     }
   }
 
+  get progressPercent(): number {
+    const total = this.totalPages();
+    if (total <= 1) return 100;
+    return Math.round(((this.currentPage() + 1) / total) * 100);
+  }
+
+  toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().then(() => {
+        this.isFullscreen.set(true);
+      }).catch(() => {});
+    } else {
+      document.exitFullscreen?.().then(() => {
+        this.isFullscreen.set(false);
+      }).catch(() => {});
+    }
+  }
+
+  @HostListener('document:fullscreenchange')
+  onFullscreenChange() {
+    this.isFullscreen.set(Boolean(document.fullscreenElement));
+  }
+
   private scheduleFlipbookInit() {
     if (this.initTimer) clearTimeout(this.initTimer);
-    this.initTimer = setTimeout(() => this.initFlipbook(), 50);
+    this.initTimer = setTimeout(() => this.initFlipbook(), 60);
   }
 
   private initFlipbook() {

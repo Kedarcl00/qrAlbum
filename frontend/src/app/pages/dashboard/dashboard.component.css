@@ -181,6 +181,39 @@
   border-radius: 999px;
 }
 
+.status-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.badge-draft {
+  background: #6b6158;
+}
+
+.badge-pub {
+  background: #2c6e49;
+}
+
+.badge-priv {
+  background: #9c5a3c;
+}
+
+.badge-lock {
+  background: #2c3e50;
+}
+
 .album-body {
   padding: 16px;
   display: flex;

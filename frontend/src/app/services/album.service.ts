@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Album, AlbumTheme, ApiResponse } from '../models/album.model';
+import { Album, AlbumStatus, AlbumTheme, ApiResponse, CoverConfig } from '../models/album.model';
 
 @Injectable({ providedIn: 'root' })
 export class AlbumService {
@@ -20,9 +20,16 @@ export class AlbumService {
     return this.http.get<ApiResponse<Album>>(`${this.base}/${id}`).pipe(map((res) => res.data));
   }
 
-  getPublicAlbum(slug: string) {
+  getPublicAlbum(slug: string, preview = false) {
+    const query = preview ? '?preview=true' : '';
     return this.http
-      .get<ApiResponse<Album>>(`${this.base}/public/${slug}`)
+      .get<ApiResponse<Album>>(`${this.base}/public/${slug}${query}`)
+      .pipe(map((res) => res.data));
+  }
+
+  unlockPublicAlbum(slug: string, password: string) {
+    return this.http
+      .post<ApiResponse<Album>>(`${this.base}/public/${slug}/unlock`, { password })
       .pipe(map((res) => res.data));
   }
 
@@ -32,13 +39,31 @@ export class AlbumService {
     eventDate?: string;
     description?: string;
     theme?: AlbumTheme;
+    status?: AlbumStatus;
+    isPublic?: boolean;
+    isPasswordProtected?: boolean;
+    password?: string;
   }) {
     return this.http.post<ApiResponse<Album>>(this.base, payload).pipe(map((res) => res.data));
   }
 
   updateAlbum(
     id: string,
-    payload: Partial<Pick<Album, 'albumName' | 'subtitle' | 'eventDate' | 'description' | 'theme' | 'coverImage'>>
+    payload: Partial<
+      Pick<
+        Album,
+        | 'albumName'
+        | 'subtitle'
+        | 'eventDate'
+        | 'description'
+        | 'theme'
+        | 'coverImage'
+        | 'coverConfig'
+        | 'status'
+        | 'isPublic'
+        | 'isPasswordProtected'
+      >
+    > & { password?: string }
   ) {
     return this.http
       .patch<ApiResponse<Album>>(`${this.base}/${id}`, payload)
@@ -57,15 +82,46 @@ export class AlbumService {
       .pipe(map((res) => res.data));
   }
 
+  replaceMedia(albumId: string, imageId: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http
+      .put<ApiResponse<Album>>(`${this.base}/${albumId}/images/${imageId}/replace`, formData)
+      .pipe(map((res) => res.data));
+  }
+
+  uploadCover(albumId: string, file: File) {
+    const formData = new FormData();
+    formData.append('cover', file);
+    return this.http
+      .post<ApiResponse<Album>>(`${this.base}/${albumId}/cover`, formData)
+      .pipe(map((res) => res.data));
+  }
+
+  removeCover(albumId: string) {
+    return this.http
+      .delete<ApiResponse<Album>>(`${this.base}/${albumId}/cover`)
+      .pipe(map((res) => res.data));
+  }
+
   reorderImages(albumId: string, orderedIds: string[]) {
     return this.http
       .put<ApiResponse<Album>>(`${this.base}/${albumId}/reorder`, { orderedIds })
       .pipe(map((res) => res.data));
   }
 
-  updateImageCaption(albumId: string, imageId: string, caption: string) {
+  sortImages(albumId: string, sortBy: 'newest' | 'oldest') {
     return this.http
-      .patch<ApiResponse<Album>>(`${this.base}/${albumId}/images/${imageId}`, { caption })
+      .put<ApiResponse<Album>>(`${this.base}/${albumId}/sort`, { sortBy })
+      .pipe(map((res) => res.data));
+  }
+
+  updateImageCaption(albumId: string, imageId: string, caption: string, description = '') {
+    return this.http
+      .patch<ApiResponse<Album>>(`${this.base}/${albumId}/images/${imageId}`, {
+        caption,
+        description,
+      })
       .pipe(map((res) => res.data));
   }
 

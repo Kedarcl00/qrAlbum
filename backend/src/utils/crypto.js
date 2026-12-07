@@ -44,10 +44,27 @@ function generatePublicSlug() {
   return crypto.randomBytes(5).toString('hex');
 }
 
+function hashAlbumPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 32).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyAlbumPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(':')) return false;
+  const [salt, expectedHex] = storedHash.split(':');
+  const derived = crypto.scryptSync(String(password), salt, 32);
+  const expected = Buffer.from(expectedHex, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
+}
+
 module.exports = {
   encryptText,
   decryptText,
   generateOtp,
   hashOtp,
   generatePublicSlug,
+  hashAlbumPassword,
+  verifyAlbumPassword,
 };

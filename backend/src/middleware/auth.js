@@ -35,7 +35,26 @@ async function requireAuth(req, res, next) {
   }
 }
 
+async function optionalAuth(req, _res, next) {
+  try {
+    const authHeader = req.headers.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) {
+      return next();
+    }
+    const token = authHeader.slice(7).trim();
+    const payload = jwt.verify(token, getJwtSecret());
+    const user = await User.findById(payload.sub);
+    if (user) {
+      req.user = user;
+    }
+  } catch {
+    // Ignore invalid/expired token on optional auth routes
+  }
+  return next();
+}
+
 module.exports = {
   signToken,
   requireAuth,
+  optionalAuth,
 };

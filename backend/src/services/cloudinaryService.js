@@ -35,10 +35,10 @@ function resolveCloudinaryCredentials(user) {
 }
 
 /**
- * Upload an image buffer to Cloudinary (customer-specific or platform default),
+ * Upload a media buffer (image, video, or audio) to Cloudinary (customer-specific or platform default),
  * or fall back to local /uploads storage in development when Cloudinary is not configured.
  */
-async function uploadImageBuffer({ buffer, originalName, albumSlug, user, baseUrl }) {
+async function uploadMediaBuffer({ buffer, originalName, albumSlug, user, baseUrl, mediaType = 'image' }) {
   const creds = resolveCloudinaryCredentials(user);
 
   if (creds) {
@@ -54,7 +54,7 @@ async function uploadImageBuffer({ buffer, originalName, albumSlug, user, baseUr
       const stream = client.uploader.upload_stream(
         {
           folder: `qralbum/${user._id}/${albumSlug}`,
-          resource_type: 'image',
+          resource_type: 'auto',
         },
         (error, uploadResult) => {
           if (error) return reject(error);
@@ -68,6 +68,7 @@ async function uploadImageBuffer({ buffer, originalName, albumSlug, user, baseUr
       url: result.secure_url,
       publicId: result.public_id,
       originalName,
+      mediaType,
       storageType: 'cloudinary',
     };
   }
@@ -77,7 +78,7 @@ async function uploadImageBuffer({ buffer, originalName, albumSlug, user, baseUr
   fs.mkdirSync(albumDir, { recursive: true });
   const ext = path.extname(originalName) || '.jpg';
   const safeBase = path.basename(originalName, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
-  const fileName = `${Date.now()}-${safeBase}${ext}`;
+  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${safeBase}${ext}`;
   const filePath = path.join(albumDir, fileName);
   fs.writeFileSync(filePath, buffer);
 
@@ -86,11 +87,12 @@ async function uploadImageBuffer({ buffer, originalName, albumSlug, user, baseUr
     url: baseUrl ? `${baseUrl}${relativePath}` : relativePath,
     publicId: `local:${albumSlug}/${fileName}`,
     originalName,
+    mediaType,
     storageType: 'local',
   };
 }
 
-async function deleteImageAsset({ publicId, storageType, user }) {
+async function deleteImageAsset({ publicId, storageType, user, mediaType = 'image' }) {
   if (!publicId) return;
 
   if (storageType === 'local' || publicId.startsWith('local:')) {
@@ -112,13 +114,15 @@ async function deleteImageAsset({ publicId, storageType, user }) {
     secure: true,
   });
 
-  await cloudinary.uploader.destroy(publicId).catch((err) => {
+  const resourceType = mediaType === 'video' || mediaType === 'audio' ? 'video' : 'image';
+  await cloudinary.uploader.destroy(publicId, { resource_type: resourceType }).catch((err) => {
     console.warn(`Cloudinary destroy warning for ${publicId}:`, err.message);
   });
 }
 
 module.exports = {
-  uploadImageBuffer,
+  uploadMediaBuffer,
+  uploadImageBuffer: uploadMediaBuffer,
   deleteImageAsset,
   LOCAL_UPLOADS_DIR,
 };

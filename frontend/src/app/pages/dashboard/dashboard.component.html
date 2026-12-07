@@ -55,7 +55,18 @@
               } @else {
                 <div class="cover-placeholder font-serif">{{ album.albumName }}</div>
               }
-              <span class="photo-count">{{ album.images.length }} photos</span>
+              <span class="photo-count">{{ album.images.length }} items</span>
+              <div class="status-badges">
+                <span class="badge" [class.badge-draft]="album.status === 'draft'" [class.badge-pub]="album.status === 'published'">
+                  {{ album.status === 'published' ? 'Published' : 'Draft' }}
+                </span>
+                @if (!album.isPublic) {
+                  <span class="badge badge-priv">Private</span>
+                }
+                @if (album.isPasswordProtected) {
+                  <span class="badge badge-lock">Locked</span>
+                }
+              </div>
             </div>
 
             <div class="album-body">
@@ -79,9 +90,10 @@
                 <a
                   class="btn btn-secondary btn-sm"
                   [routerLink]="['/album', album.publicSlug]"
+                  [queryParams]="album.status === 'draft' || !album.isPublic ? { preview: 'true' } : {}"
                   target="_blank"
                 >
-                  View Flipbook
+                  {{ album.status === 'published' && album.isPublic ? 'View Flipbook' : 'Preview' }}
                 </a>
                 <button class="btn btn-secondary btn-sm" (click)="openQrModal(album)">
                   QR Code
