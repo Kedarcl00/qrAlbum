@@ -30,7 +30,7 @@ test('normalizeAnalysisPayload falls back to Other for unknown categories', () =
   assert.ok(result.description.length > 0);
 });
 
-test('getAiConfig defaults to gemini-2.5-flash when AI_PROVIDER is unset', () => {
+test('getAiConfig defaults to gemini-3.5-flash-lite when AI_PROVIDER is unset', () => {
   const prevProvider = process.env.AI_PROVIDER;
   const prevModel = process.env.AI_MODEL;
   delete process.env.AI_PROVIDER;
@@ -38,7 +38,7 @@ test('getAiConfig defaults to gemini-2.5-flash when AI_PROVIDER is unset', () =>
 
   const cfg = getAiConfig();
   assert.equal(cfg.provider, 'gemini');
-  assert.equal(cfg.model, 'gemini-2.5-flash');
+  assert.equal(cfg.model, 'gemini-3.5-flash-lite');
 
   if (prevProvider !== undefined) process.env.AI_PROVIDER = prevProvider;
   if (prevModel !== undefined) process.env.AI_MODEL = prevModel;
