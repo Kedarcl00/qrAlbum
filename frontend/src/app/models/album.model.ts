@@ -68,3 +68,26 @@ export interface ApiResponse<T> {
   message?: string;
   data: T;
 }
+
+export interface PhotoEnhancementSettings {
+  brightness: number;
+  contrast: number;
+  saturation: number;
+  sharpness: number;
+  warmth: number;
+  colorCorrection: boolean;
+}
+
+export interface PhotoEnhancementPreview {
+  previewId: string;
+  photoId: string;
+  mimeType: string;
+  adjustments: PhotoEnhancementSettings;
+  previewUrl: string;
+}
+
+export interface PhotoEnhancementSaveResult {
+  album: Album;
+  savedImage: AlbumImage;
+  adjustments: PhotoEnhancementSettings;
+}

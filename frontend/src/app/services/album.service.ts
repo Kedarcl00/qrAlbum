@@ -2,7 +2,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Album, AlbumStatus, AlbumTheme, ApiResponse, CoverConfig } from '../models/album.model';
+import {
+  Album,
+  AlbumStatus,
+  AlbumTheme,
+  ApiResponse,
+  CoverConfig,
+  PhotoEnhancementPreview,
+  PhotoEnhancementSaveResult,
+  PhotoEnhancementSettings,
+} from '../models/album.model';
 
 @Injectable({ providedIn: 'root' })
 export class AlbumService {
@@ -133,5 +142,34 @@ export class AlbumService {
 
   regenerateQr(albumId: string) {
     return this.http.post<ApiResponse<Album>>(`${this.base}/${albumId}/qr`, {}).pipe(map((res) => res.data));
+  }
+
+  previewPhotoEnhancement(albumId: string, imageId: string, adjustments: PhotoEnhancementSettings) {
+    return this.http
+      .post<ApiResponse<PhotoEnhancementPreview>>(
+        `${this.base}/${albumId}/images/${imageId}/enhance/preview`,
+        { adjustments }
+      )
+      .pipe(map((res) => res.data));
+  }
+
+  savePhotoEnhancement(
+    albumId: string,
+    imageId: string,
+    adjustments: PhotoEnhancementSettings,
+    previewId?: string | null
+  ) {
+    return this.http
+      .post<ApiResponse<PhotoEnhancementSaveResult>>(
+        `${this.base}/${albumId}/images/${imageId}/enhance/save`,
+        { adjustments, ...(previewId ? { previewId } : {}) }
+      )
+      .pipe(map((res) => res.data));
+  }
+
+  discardPhotoEnhancement(albumId: string, imageId: string, previewId: string) {
+    return this.http.delete<ApiResponse<{ discarded: boolean }>>(
+      `${this.base}/${albumId}/images/${imageId}/enhance/preview/${previewId}`
+    );
   }
 }

@@ -7,11 +7,12 @@ import { AlbumService } from '../../services/album.service';
 import { Album, AlbumImage, AlbumStatus, AlbumTheme, CoverConfig } from '../../models/album.model';
 import { compressImageFile } from '../../utils/image-compression.util';
 import { AiAssistantComponent } from '../../features/ai-assistant/ai-assistant.component';
+import { PhotoEnhancerComponent } from '../../features/photo-enhancer/photo-enhancer.component';
 
 @Component({
   selector: 'app-album-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AiAssistantComponent],
+  imports: [CommonModule, FormsModule, RouterLink, AiAssistantComponent, PhotoEnhancerComponent],
   templateUrl: './album-editor.component.html',
   styleUrl: './album-editor.component.css',
 })
@@ -28,6 +29,7 @@ export class AlbumEditorComponent implements OnInit, OnDestroy {
 
   // Preview modal for individual media item before publishing
   previewItem = signal<AlbumImage | null>(null);
+  enhancingItem = signal<AlbumImage | null>(null);
   showAiAssistant = signal(false);
 
   // Drag-and-drop manual ordering state
@@ -61,6 +63,16 @@ export class AlbumEditorComponent implements OnInit, OnDestroy {
   private albumId = '';
   private metaAutoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private itemAutoSaveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  get currentAlbumId(): string {
+    return this.albumId;
+  }
+
+  onPhotoEnhanced(updatedAlbum: Album): void {
+    this.album.set(updatedAlbum);
+    this.enhancingItem.set(null);
+    this.showToast('Enhanced photo added to album.');
+  }
 
   constructor(private route: ActivatedRoute, private albumService: AlbumService) {}
 

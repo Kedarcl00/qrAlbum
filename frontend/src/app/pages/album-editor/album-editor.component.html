@@ -439,6 +439,11 @@
                       <button class="btn btn-secondary btn-sm" (click)="previewItem.set(img)">
                         Preview
                       </button>
+                      @if (img.mediaType === 'image') {
+                        <button class="btn btn-secondary btn-sm" (click)="enhancingItem.set(img)">
+                          Enhance
+                        </button>
+                      }
                       <label class="btn btn-secondary btn-sm replace-btn">
                         Replace
                         <input
@@ -515,4 +520,14 @@
       </div>
     </div>
   </div>
+}
+
+<!-- Photo Enhancement Modal -->
+@if (enhancingItem(); as enhanceTarget) {
+  <app-photo-enhancer
+    [albumId]="currentAlbumId"
+    [photo]="enhanceTarget"
+    (closed)="enhancingItem.set(null)"
+    (saved)="onPhotoEnhanced($event)"
+  />
 }

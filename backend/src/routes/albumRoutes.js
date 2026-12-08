@@ -17,6 +17,11 @@ const {
   getPublicAlbum,
   unlockPublicAlbum,
 } = require('../controllers/albumController');
+const {
+  previewEnhancement,
+  saveEnhancement,
+  discardEnhancementPreview,
+} = require('../controllers/photoEnhancementController');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
 const { upload } = require('../middleware/upload');
 
@@ -41,6 +46,9 @@ router.put('/:id/reorder', reorderImages);
 router.put('/:id/sort', sortImages);
 router.patch('/:id/images/:imageId', updateImageCaption);
 router.delete('/:id/images/:imageId', deleteImage);
+router.post('/:id/images/:imageId/enhance/preview', previewEnhancement);
+router.post('/:id/images/:imageId/enhance/save', saveEnhancement);
+router.delete('/:id/images/:imageId/enhance/preview/:previewId', discardEnhancementPreview);
 router.post('/:id/qr', regenerateQr);
 
 module.exports = router;
