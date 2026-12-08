@@ -94,6 +94,14 @@
             </div>
 
             <button
+              class="nav-btn fit-toggle-btn"
+              (click)="toggleImageFitMode()"
+              [title]="imageFitMode() === 'cover' ? 'Switch to Fit (uncropped)' : 'Switch to Fill (full page)'"
+            >
+              {{ imageFitMode() === 'cover' ? 'Fit: Fill' : 'Fit: Contain' }}
+            </button>
+
+            <button
               class="icon-btn"
               (click)="toggleFullscreen()"
               [title]="isFullscreen() ? 'Exit Fullscreen' : 'Fullscreen'"
@@ -184,7 +192,11 @@
 
             <!-- Media Pages (Photos, Videos, Audio) -->
             @for (img of current.images; track img._id; let idx = $index) {
-              <div class="flip-page photo-page">
+              <div
+                class="flip-page photo-page"
+                [class.is-image-page]="!img.mediaType || img.mediaType === 'image'"
+                [class.fit-contain]="imageFitMode() === 'contain'"
+              >
                 <div class="page-inner">
                   <div class="photo-frame">
                     @if (img.mediaType === 'video') {
@@ -210,7 +222,10 @@
                       <img [src]="img.url" [alt]="img.caption || 'Memory ' + (idx + 1)" />
                     }
                   </div>
-                  <div class="photo-footer">
+                  <div
+                    class="photo-footer"
+                    [class.has-copy]="(img.caption && img.mediaType !== 'audio') || img.description"
+                  >
                     <div class="photo-text">
                       @if (img.caption && img.mediaType !== 'audio') {
                         <p class="photo-caption font-serif">{{ img.caption }}</p>

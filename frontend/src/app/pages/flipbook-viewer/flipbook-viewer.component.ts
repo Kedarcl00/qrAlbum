@@ -34,6 +34,7 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
   currentPage = signal(0);
   totalPages = signal(0);
   isFullscreen = signal(false);
+  imageFitMode = signal<'cover' | 'contain'>('cover');
 
   private slug = '';
   private pageFlip: PageFlip | null = null;
@@ -151,6 +152,10 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
         this.isFullscreen.set(false);
       }).catch(() => {});
     }
+  }
+
+  toggleImageFitMode() {
+    this.imageFitMode.update((mode) => (mode === 'cover' ? 'contain' : 'cover'));
   }
 
   @HostListener('document:fullscreenchange')
