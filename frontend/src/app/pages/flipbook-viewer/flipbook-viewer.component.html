@@ -102,6 +102,14 @@
             </button>
 
             <button
+              class="nav-btn fit-toggle-btn"
+              (click)="toggleViewerCaptions(current)"
+              [title]="areCaptionsVisible(current) ? 'Hide captions' : 'Show captions'"
+            >
+              {{ areCaptionsVisible(current) ? 'Captions: On' : 'Captions: Off' }}
+            </button>
+
+            <button
               class="icon-btn"
               (click)="toggleFullscreen()"
               [title]="isFullscreen() ? 'Exit Fullscreen' : 'Fullscreen'"
@@ -222,20 +230,49 @@
                       <img [src]="img.url" [alt]="img.caption || 'Memory ' + (idx + 1)" />
                     }
                   </div>
-                  <div
-                    class="photo-footer"
-                    [class.has-copy]="(img.caption && img.mediaType !== 'audio') || img.description"
-                  >
-                    <div class="photo-text">
-                      @if (img.caption && img.mediaType !== 'audio') {
-                        <p class="photo-caption font-serif">{{ img.caption }}</p>
-                      }
-                      @if (img.description) {
-                        <p class="photo-desc">{{ img.description }}</p>
-                      }
+                  @if (!img.mediaType || img.mediaType === 'image') {
+                    @if (areCaptionsVisible(current) && img.captionStyle?.enabled !== false && (img.caption || img.description)) {
+                      <div
+                        class="editorial-caption-overlay"
+                        [class]="
+                          'editorial-caption-overlay pos-' +
+                          (img.captionStyle?.position || 'bottom-center') +
+                          ' align-' +
+                          (img.captionStyle?.align || 'center') +
+                          ' size-' +
+                          (img.captionStyle?.fontSize || 'lg') +
+                          ' weight-' +
+                          (img.captionStyle?.fontWeight || 'bold') +
+                          ' family-' +
+                          (img.captionStyle?.fontFamily || 'serif')
+                        "
+                        [style.color]="img.captionStyle?.color || '#ffffff'"
+                      >
+                        @if (img.caption) {
+                          <p class="editorial-caption-title">{{ img.caption }}</p>
+                        }
+                        @if (img.description) {
+                          <p class="editorial-caption-sub">{{ img.description }}</p>
+                        }
+                      </div>
+                    }
+                    <span class="photo-num image-page-num">{{ idx + 1 }}</span>
+                  } @else {
+                    <div
+                      class="photo-footer"
+                      [class.has-copy]="(img.caption && img.mediaType !== 'audio') || img.description"
+                    >
+                      <div class="photo-text">
+                        @if (img.caption && img.mediaType !== 'audio') {
+                          <p class="photo-caption font-serif">{{ img.caption }}</p>
+                        }
+                        @if (img.description) {
+                          <p class="photo-desc">{{ img.description }}</p>
+                        }
+                      </div>
+                      <span class="photo-num">{{ idx + 1 }}</span>
                     </div>
-                    <span class="photo-num">{{ idx + 1 }}</span>
-                  </div>
+                  }
                 </div>
               </div>
             }

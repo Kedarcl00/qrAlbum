@@ -4,6 +4,7 @@ const { ipKeyGenerator } = require('express-rate-limit');
 const { requireAuth } = require('../middleware/auth');
 const {
   analyzePhoto,
+  generateCaption,
   approveResult,
   getAlbumResults,
   deleteResult,
@@ -28,6 +29,7 @@ router.use(requireAuth);
 router.use(aiRateLimiter);
 
 router.post('/analyze-photo', analyzePhoto);
+router.post('/generate-caption', generateCaption);
 router.post('/approve-result', approveResult);
 router.get('/albums/:albumId/results', getAlbumResults);
 router.delete('/results/:resultId', deleteResult);

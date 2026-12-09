@@ -51,6 +51,7 @@ function formatPublicAlbumPayload(album, { isOwnerPreview = false } = {}) {
     theme: album.theme,
     status: album.status,
     isPublic: album.isPublic,
+    captionsEnabled: album.captionsEnabled !== false,
     isPasswordProtected: album.isPasswordProtected,
     isOwnerPreview,
     locked: false,
@@ -165,6 +166,7 @@ async function updateAlbum(req, res, next) {
       coverConfig,
       status,
       isPublic,
+      captionsEnabled,
       isPasswordProtected,
       password,
     } = req.body;
@@ -196,6 +198,7 @@ async function updateAlbum(req, res, next) {
     }
     if (status === 'draft' || status === 'published') album.status = status;
     if (isPublic !== undefined) album.isPublic = Boolean(isPublic);
+    if (captionsEnabled !== undefined) album.captionsEnabled = Boolean(captionsEnabled);
 
     if (isPasswordProtected !== undefined) {
       const enableLock = Boolean(isPasswordProtected);
@@ -464,10 +467,44 @@ async function updateImageCaption(req, res, next) {
     }
 
     if (req.body.caption !== undefined) {
-      image.caption = String(req.body.caption || '').trim();
+      image.caption = String(req.body.caption || '').trim().slice(0, 200);
+    }
+    if (req.body.aiCaption !== undefined) {
+      image.aiCaption = String(req.body.aiCaption || '').trim().slice(0, 200);
     }
     if (req.body.description !== undefined) {
-      image.description = String(req.body.description || '').trim();
+      image.description = String(req.body.description || '').trim().slice(0, 600);
+    }
+    if (req.body.captionStyle && typeof req.body.captionStyle === 'object') {
+      const style = req.body.captionStyle;
+      const existing = image.captionStyle ? image.captionStyle.toObject?.() || { ...image.captionStyle } : {};
+      const allowedSizes = ['sm', 'md', 'lg', 'xl'];
+      const allowedWeights = ['normal', 'medium', 'bold'];
+      const allowedFamilies = ['serif', 'script', 'sans'];
+      const allowedAligns = ['left', 'center', 'right'];
+      const allowedPositions = [
+        'top-left',
+        'top-center',
+        'top-right',
+        'center-left',
+        'center',
+        'center-right',
+        'bottom-left',
+        'bottom-center',
+        'bottom-right',
+      ];
+      const colorCandidate = String(style.color ?? existing.color ?? '#ffffff').trim();
+      const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(colorCandidate) ? colorCandidate : '#ffffff';
+
+      image.captionStyle = {
+        enabled: style.enabled !== undefined ? Boolean(style.enabled) : existing.enabled !== false,
+        fontSize: allowedSizes.includes(style.fontSize) ? style.fontSize : existing.fontSize || 'lg',
+        fontWeight: allowedWeights.includes(style.fontWeight) ? style.fontWeight : existing.fontWeight || 'bold',
+        fontFamily: allowedFamilies.includes(style.fontFamily) ? style.fontFamily : existing.fontFamily || 'serif',
+        color: safeColor,
+        align: allowedAligns.includes(style.align) ? style.align : existing.align || 'center',
+        position: allowedPositions.includes(style.position) ? style.position : existing.position || 'bottom-center',
+      };
     }
 
     await album.save();

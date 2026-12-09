@@ -11,12 +11,39 @@ export interface User {
 
 export type MediaType = 'image' | 'video' | 'audio';
 
+export type CaptionFontSize = 'sm' | 'md' | 'lg' | 'xl';
+export type CaptionFontWeight = 'normal' | 'medium' | 'bold';
+export type CaptionFontFamily = 'serif' | 'script' | 'sans';
+export type CaptionAlign = 'left' | 'center' | 'right';
+export type CaptionPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'center-left'
+  | 'center'
+  | 'center-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
+
+export interface CaptionStyle {
+  enabled: boolean;
+  fontSize: CaptionFontSize;
+  fontWeight: CaptionFontWeight;
+  fontFamily: CaptionFontFamily;
+  color: string;
+  align: CaptionAlign;
+  position: CaptionPosition;
+}
+
 export interface AlbumImage {
   _id: string;
   url: string;
   publicId: string;
   originalName: string;
   caption: string;
+  aiCaption?: string;
+  captionStyle?: CaptionStyle;
   description: string;
   mediaType: MediaType;
   mimeType: string;
@@ -49,6 +76,7 @@ export interface Album {
   theme: AlbumTheme;
   status: AlbumStatus;
   isPublic: boolean;
+  captionsEnabled?: boolean;
   isPasswordProtected: boolean;
   isOwnerPreview?: boolean;
   locked?: boolean;

@@ -591,13 +591,146 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
-.photo-page.is-image-page .photo-num {
+.photo-page.is-image-page .photo-num,
+.image-page-num {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
   background: rgba(16, 13, 10, 0.55);
   color: #fff;
   padding: 2px 8px;
   border-radius: 999px;
   font-weight: 600;
   backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Editorial Photo Caption Overlay */
+.editorial-caption-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  overflow: hidden;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65), 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.editorial-caption-overlay.pos-top-left {
+  justify-content: flex-start;
+  align-items: flex-start;
+  background: linear-gradient(to bottom, rgba(16, 13, 10, 0.44), transparent 45%);
+}
+.editorial-caption-overlay.pos-top-center {
+  justify-content: flex-start;
+  align-items: center;
+  background: linear-gradient(to bottom, rgba(16, 13, 10, 0.44), transparent 45%);
+}
+.editorial-caption-overlay.pos-top-right {
+  justify-content: flex-start;
+  align-items: flex-end;
+  background: linear-gradient(to bottom, rgba(16, 13, 10, 0.44), transparent 45%);
+}
+.editorial-caption-overlay.pos-center-left {
+  justify-content: center;
+  align-items: flex-start;
+  background: linear-gradient(to right, rgba(16, 13, 10, 0.48), transparent 62%);
+}
+.editorial-caption-overlay.pos-center {
+  justify-content: center;
+  align-items: center;
+}
+.editorial-caption-overlay.pos-center-right {
+  justify-content: center;
+  align-items: flex-end;
+  background: linear-gradient(to left, rgba(16, 13, 10, 0.48), transparent 62%);
+}
+.editorial-caption-overlay.pos-bottom-left {
+  justify-content: flex-end;
+  align-items: flex-start;
+  background: linear-gradient(to top, rgba(16, 13, 10, 0.6) 0%, rgba(16, 13, 10, 0.22) 34%, transparent 56%);
+}
+.editorial-caption-overlay.pos-bottom-center {
+  justify-content: flex-end;
+  align-items: center;
+  background: linear-gradient(to top, rgba(16, 13, 10, 0.6) 0%, rgba(16, 13, 10, 0.22) 34%, transparent 56%);
+}
+.editorial-caption-overlay.pos-bottom-right {
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding-bottom: 36px;
+  background: linear-gradient(to top, rgba(16, 13, 10, 0.6) 0%, rgba(16, 13, 10, 0.22) 34%, transparent 56%);
+}
+
+.editorial-caption-overlay.align-left {
+  text-align: left;
+}
+.editorial-caption-overlay.align-center {
+  text-align: center;
+}
+.editorial-caption-overlay.align-right {
+  text-align: right;
+}
+
+.editorial-caption-title {
+  margin: 0;
+  line-height: 1.08;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.editorial-caption-overlay.family-serif .editorial-caption-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+.editorial-caption-overlay.family-script .editorial-caption-title {
+  font-family: 'Alex Brush', 'Cormorant Garamond', cursive;
+}
+.editorial-caption-overlay.family-sans .editorial-caption-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.editorial-caption-overlay.size-sm .editorial-caption-title {
+  font-size: clamp(16px, 2.2vw, 22px);
+}
+.editorial-caption-overlay.size-md .editorial-caption-title {
+  font-size: clamp(20px, 2.8vw, 28px);
+}
+.editorial-caption-overlay.size-lg .editorial-caption-title {
+  font-size: clamp(26px, 3.6vw, 36px);
+}
+.editorial-caption-overlay.size-xl .editorial-caption-title {
+  font-size: clamp(32px, 4.4vw, 44px);
+}
+.editorial-caption-overlay.family-script.size-lg .editorial-caption-title {
+  font-size: clamp(32px, 4.2vw, 42px);
+}
+.editorial-caption-overlay.family-script.size-xl .editorial-caption-title {
+  font-size: clamp(38px, 5vw, 52px);
+}
+
+.editorial-caption-overlay.weight-normal .editorial-caption-title {
+  font-weight: 400;
+}
+.editorial-caption-overlay.weight-medium .editorial-caption-title {
+  font-weight: 600;
+}
+.editorial-caption-overlay.weight-bold .editorial-caption-title {
+  font-weight: 700;
+}
+
+.editorial-caption-sub {
+  margin: 0;
+  font-size: clamp(9px, 1.2vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.92;
+  max-width: 100%;
 }
 
 .audio-page-box {

@@ -372,16 +372,19 @@
               <h2 class="font-serif">Album Pages ({{ current.images.length }})</h2>
               <span class="order-hint">Drag cards or use arrows to arrange manually.</span>
             </div>
-            @if (current.images.length > 1) {
-              <div class="sort-actions">
+            <div class="sort-actions">
+              <button class="btn btn-secondary btn-sm" (click)="toggleAlbumCaptions()">
+                {{ current.captionsEnabled === false ? 'Captions: Off' : 'Captions: On' }}
+              </button>
+              @if (current.images.length > 1) {
                 <button class="btn btn-secondary btn-sm" (click)="sortByDate('newest')">
                   Sort: Newest First
                 </button>
                 <button class="btn btn-secondary btn-sm" (click)="sortByDate('oldest')">
                   Sort: Oldest First
                 </button>
-              </div>
-            }
+              }
+            </div>
           </div>
 
           @if (current.images.length === 0) {
@@ -442,6 +445,9 @@
                       @if (img.mediaType === 'image') {
                         <button class="btn btn-secondary btn-sm" (click)="enhancingItem.set(img)">
                           Enhance
+                        </button>
+                        <button class="btn btn-secondary btn-sm" (click)="captionEditingItem.set(img)">
+                          Caption Style
                         </button>
                       }
                       <label class="btn btn-secondary btn-sm replace-btn">
@@ -529,5 +535,16 @@
     [photo]="enhanceTarget"
     (closed)="enhancingItem.set(null)"
     (saved)="onPhotoEnhanced($event)"
+  />
+}
+
+<!-- Caption & Typography Studio Modal -->
+@if (captionEditingItem(); as captionTarget) {
+  <app-caption-editor
+    [albumId]="currentAlbumId"
+    [photo]="captionTarget"
+    [albumCaptionsEnabled]="album()?.captionsEnabled !== false"
+    (closed)="captionEditingItem.set(null)"
+    (saved)="onCaptionSaved($event)"
   />
 }

@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Album = require('../models/Album');
 const { PhotoAI, ALLOWED_CATEGORIES } = require('../models/PhotoAI');
 const { fetchAuthorizedPhotoBuffer } = require('../services/media-fetcher.service');
-const { analyzePhotoBuffer } = require('../services/photo-analysis.service');
+const { analyzePhotoBuffer, generateCreativeCaption } = require('../services/photo-analysis.service');
 
 async function analyzePhoto(req, res, next) {
   try {
@@ -175,8 +175,61 @@ async function deleteResult(req, res, next) {
   }
 }
 
+async function generateCaption(req, res, next) {
+  try {
+    const albumId = String(req.body.albumId || '').trim();
+    const photoId = String(req.body.photoId || '').trim();
+    const regenerate = Boolean(req.body.regenerate);
+
+    if (!albumId || !photoId) {
+      return res.status(400).json({
+        success: false,
+        message: 'albumId and photoId are required.',
+      });
+    }
+
+    const { album, photo, buffer, mimeType } = await fetchAuthorizedPhotoBuffer({
+      ownerId: req.user._id,
+      albumId,
+      photoId,
+    });
+
+    const previousCaptions = (album.images || [])
+      .map((img) => img.caption || img.aiCaption)
+      .filter(Boolean);
+
+    const generated = await generateCreativeCaption({
+      buffer,
+      mimeType,
+      previousCaptions,
+      regenerate,
+    });
+
+    photo.aiCaption = generated.caption;
+    if (!photo.caption || regenerate) {
+      photo.caption = generated.caption;
+    }
+    await album.save();
+
+    return res.json({
+      success: true,
+      message: regenerate ? 'Caption regenerated.' : 'Caption generated.',
+      data: {
+        photoId: String(photo._id),
+        aiCaption: photo.aiCaption,
+        caption: photo.caption,
+        provider: generated.provider,
+        model: generated.model,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   analyzePhoto,
+  generateCaption,
   approveResult,
   getAlbumResults,
   deleteResult,

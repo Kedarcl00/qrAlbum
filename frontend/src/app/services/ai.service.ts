@@ -17,6 +17,20 @@ export class AiService {
       .pipe(map((res) => res.data));
   }
 
+  generateCaption(albumId: string, photoId: string, regenerate = false) {
+    return this.http
+      .post<
+        ApiResponse<{
+          photoId: string;
+          aiCaption: string;
+          caption: string;
+          provider: string;
+          model: string;
+        }>
+      >(`${this.base}/generate-caption`, { albumId, photoId, regenerate })
+      .pipe(map((res) => res.data));
+  }
+
   approveResult(payload: {
     albumId: string;
     photoId: string;

@@ -35,6 +35,7 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
   totalPages = signal(0);
   isFullscreen = signal(false);
   imageFitMode = signal<'cover' | 'contain'>('cover');
+  captionsVisibleOverride = signal<boolean | null>(null);
 
   private slug = '';
   private pageFlip: PageFlip | null = null;
@@ -156,6 +157,15 @@ export class FlipbookViewerComponent implements OnInit, OnDestroy {
 
   toggleImageFitMode() {
     this.imageFitMode.update((mode) => (mode === 'cover' ? 'contain' : 'cover'));
+  }
+
+  areCaptionsVisible(album: Album): boolean {
+    const override = this.captionsVisibleOverride();
+    return override !== null ? override : album.captionsEnabled !== false;
+  }
+
+  toggleViewerCaptions(album: Album) {
+    this.captionsVisibleOverride.set(!this.areCaptionsVisible(album));
   }
 
   @HostListener('document:fullscreenchange')

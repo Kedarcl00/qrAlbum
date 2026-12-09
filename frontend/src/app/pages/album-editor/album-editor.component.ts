@@ -8,11 +8,12 @@ import { Album, AlbumImage, AlbumStatus, AlbumTheme, CoverConfig } from '../../m
 import { compressImageFile } from '../../utils/image-compression.util';
 import { AiAssistantComponent } from '../../features/ai-assistant/ai-assistant.component';
 import { PhotoEnhancerComponent } from '../../features/photo-enhancer/photo-enhancer.component';
+import { CaptionEditorComponent } from '../../features/caption-editor/caption-editor.component';
 
 @Component({
   selector: 'app-album-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AiAssistantComponent, PhotoEnhancerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, AiAssistantComponent, PhotoEnhancerComponent, CaptionEditorComponent],
   templateUrl: './album-editor.component.html',
   styleUrl: './album-editor.component.css',
 })
@@ -30,6 +31,7 @@ export class AlbumEditorComponent implements OnInit, OnDestroy {
   // Preview modal for individual media item before publishing
   previewItem = signal<AlbumImage | null>(null);
   enhancingItem = signal<AlbumImage | null>(null);
+  captionEditingItem = signal<AlbumImage | null>(null);
   showAiAssistant = signal(false);
 
   // Drag-and-drop manual ordering state
@@ -72,6 +74,27 @@ export class AlbumEditorComponent implements OnInit, OnDestroy {
     this.album.set(updatedAlbum);
     this.enhancingItem.set(null);
     this.showToast('Enhanced photo added to album.');
+  }
+
+  onCaptionSaved(updatedAlbum: Album): void {
+    this.album.set(updatedAlbum);
+    this.captionEditingItem.set(null);
+    this.showToast('Caption and typography saved.');
+  }
+
+  toggleAlbumCaptions(): void {
+    const current = this.album();
+    if (!current) return;
+    const nextEnabled = current.captionsEnabled === false;
+    this.albumService.updateAlbum(this.albumId, { captionsEnabled: nextEnabled }).subscribe({
+      next: (updated) => {
+        this.album.set(updated);
+        this.showToast(nextEnabled ? 'Album captions enabled.' : 'Album captions hidden.');
+      },
+      error: (err) => {
+        this.error.set(err?.error?.message || 'Failed to update caption visibility.');
+      },
+    });
   }
 
   constructor(private route: ActivatedRoute, private albumService: AlbumService) {}

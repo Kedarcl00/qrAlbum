@@ -1,11 +1,56 @@
 const mongoose = require('mongoose');
 
+const captionStyleSchema = new mongoose.Schema(
+  {
+    enabled: { type: Boolean, default: true },
+    fontSize: {
+      type: String,
+      enum: ['sm', 'md', 'lg', 'xl'],
+      default: 'lg',
+    },
+    fontWeight: {
+      type: String,
+      enum: ['normal', 'medium', 'bold'],
+      default: 'bold',
+    },
+    fontFamily: {
+      type: String,
+      enum: ['serif', 'script', 'sans'],
+      default: 'serif',
+    },
+    color: { type: String, default: '#ffffff', trim: true, maxlength: 20 },
+    align: {
+      type: String,
+      enum: ['left', 'center', 'right'],
+      default: 'center',
+    },
+    position: {
+      type: String,
+      enum: [
+        'top-left',
+        'top-center',
+        'top-right',
+        'center-left',
+        'center',
+        'center-right',
+        'bottom-left',
+        'bottom-center',
+        'bottom-right',
+      ],
+      default: 'bottom-center',
+    },
+  },
+  { _id: false }
+);
+
 const mediaItemSchema = new mongoose.Schema(
   {
     url: { type: String, required: true },
     publicId: { type: String, required: true },
     originalName: { type: String, default: '' },
     caption: { type: String, default: '', trim: true, maxlength: 200 },
+    aiCaption: { type: String, default: '', trim: true, maxlength: 200 },
+    captionStyle: { type: captionStyleSchema, default: () => ({}) },
     description: { type: String, default: '', trim: true, maxlength: 600 },
     mediaType: {
       type: String,
@@ -66,6 +111,10 @@ const albumSchema = new mongoose.Schema(
       default: 'draft',
     },
     isPublic: {
+      type: Boolean,
+      default: true,
+    },
+    captionsEnabled: {
       type: Boolean,
       default: true,
     },

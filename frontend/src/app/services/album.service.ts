@@ -7,6 +7,7 @@ import {
   AlbumStatus,
   AlbumTheme,
   ApiResponse,
+  CaptionStyle,
   CoverConfig,
   PhotoEnhancementPreview,
   PhotoEnhancementSaveResult,
@@ -70,6 +71,7 @@ export class AlbumService {
         | 'coverConfig'
         | 'status'
         | 'isPublic'
+        | 'captionsEnabled'
         | 'isPasswordProtected'
       >
     > & { password?: string }
@@ -125,11 +127,20 @@ export class AlbumService {
       .pipe(map((res) => res.data));
   }
 
-  updateImageCaption(albumId: string, imageId: string, caption: string, description = '') {
+  updateImageCaption(
+    albumId: string,
+    imageId: string,
+    caption: string,
+    description = '',
+    captionStyle?: CaptionStyle,
+    aiCaption?: string
+  ) {
     return this.http
       .patch<ApiResponse<Album>>(`${this.base}/${albumId}/images/${imageId}`, {
         caption,
         description,
+        ...(captionStyle ? { captionStyle } : {}),
+        ...(aiCaption !== undefined ? { aiCaption } : {}),
       })
       .pipe(map((res) => res.data));
   }
